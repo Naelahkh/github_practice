@@ -1,0 +1,28 @@
+name: Issue Event Logger
+# Triggered whenever an issue is opened, closed, edited, etc.
+on:
+
+  issues:
+    types: [opened, edited, deleted, closed, reopened]
+
+  push:
+  workflow_dispatch:
+
+jobs:
+  log_issue_details:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Output Issues Event Details
+        run: |
+          echo "--- Issue Event Details ---"
+          echo "Action: ${{ github.event.action }}"
+          echo "Issue Title: ${{ github.event.issue.title }}"
+          echo "Issue Number: ${{ github.event.issue.number }}"
+          echo "Actor: ${{ github.event.sender.login }}"
+          echo "Repository: ${{ github.repository }}"
+          
+      - name: Look at 'github.event' object
+        run: |
+          echo "--- Full GitHub Event Context ---"
+          # This command outputs the entire event object in JSON format for debugging
+          echo '${{ toJSON(github.event) }}'
