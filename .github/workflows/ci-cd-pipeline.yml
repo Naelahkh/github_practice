@@ -1,0 +1,41 @@
+name: Testing, Linting, Building, and Deploying
+
+# Triggers correctly using the block syntax
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  ci_pipeline:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'npm' # Enables caching of node_modules for faster builds
+
+      - name: Install dependencies (using npm ci for robustness)
+        # npm ci is faster and ensures dependencies match package-lock.json precisely
+        run: npm ci
+
+      - name: 🧪 Run Tests
+        run: npm test
+
+      - name: 🧹 Run Lint Check
+        run: npm run lint
+
+      # --- Build Step ---
+      - name: 📦 Run Build Script (Creates final artifacts)
+        # This step runs after tests/linting and is necessary for deployment
+        run: npm run build 
+      
+      - name: 🚀 Deploy Application
+        # This job will only run if ALL previous steps (Test, Lint, Build) succeeded.
+        run: |
+          echo "Build successful. Starting deployment to environment..."
+          # --- Placeholder for actual deployment logic ---
+          echo "Deployment of code hash ${{ github.sha }} complete."
